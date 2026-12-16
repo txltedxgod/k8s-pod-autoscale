@@ -1,5 +1,7 @@
 # k8s-pod-autoscale
 
+[English](README.md) · [Українська](README.uk.md)
+
 > Custom **Kubernetes Controller & Autoscaler** built with Go and `client-go` that scales Deployments dynamically based on external queue depths and custom Prometheus metrics.
 
 [![Go](https://img.shields.io/badge/Go-1.22-00ADD8?style=flat-square&logo=go)](https://golang.org)
