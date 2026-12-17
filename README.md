@@ -2,35 +2,48 @@
 
 [English](README.md) · [Українська](README.uk.md)
 
+[![CI](https://github.com/txltedxgod/k8s-pod-autoscale/actions/workflows/ci.yml/badge.svg)](https://github.com/txltedxgod/k8s-pod-autoscale/actions/workflows/ci.yml)
+![License: MIT](https://img.shields.io/badge/License-MIT-3DA639.svg)
+
 Lightweight Kubernetes Deployment autoscaler in **Go** (`k8s.io/client-go`) that polls an HTTP JSON queue-depth endpoint on a `time.Ticker` loop and updates Deployment replica counts.
+
+## Highlights
+
+- **Focused Go codebase** — structured around `Dockerfile`.
+- **Automated verification** — includes local checks and GitHub Actions CI.
 
 ---
 
-## How It Works
+## Architecture
 
-- Polls `-metric-url` (expects JSON `{"queue_depth": <int>}`) every `-interval` (default `10s`).
-- Computes desired replicas for `-deployment` in `-namespace` with `minReplicas = 2`, `maxReplicas = 15`, and `targetQueueDepth = 100`.
-- Applies replica updates via `Deployments().Update(...)` using either in-cluster service account config or `-kubeconfig`.
-
-## Quick Start
-
-```bash
-go run main.go \
-  -kubeconfig=$HOME/.kube/config \
-  -namespace=default \
-  -deployment=worker-service \
-  -metric-url=http://queue-service:8080/metrics/queue-depth \
-  -interval=10s
+```mermaid
+flowchart LR
+    IN[Client / Targets] --> CORE[Core Go Packages]
+    CORE --> OUT[Metrics / Output]
 ```
 
-### Kubernetes Deployment
+## Project layout
 
-```bash
-kubectl apply -f deploy/rbac.yaml
-kubectl apply -f deploy/deployment.yaml
+```text
+Dockerfile
+deploy/ (deployment.yaml, rbac.yaml)
+go.mod
+go.sum
+main.go
+pkg/ (controller, metrics)
 ```
 
-> **Note**: Running the container outside Kubernetes requires mounting a valid `kubeconfig` file.
+## Quick start
+
+```bash
+go build ./...
+```
+
+### Docker
+
+```bash
+docker build -t k8s-pod-autoscale .
+```
 
 ## Testing
 
@@ -38,8 +51,6 @@ kubectl apply -f deploy/deployment.yaml
 go vet ./...
 go test -v -race ./...
 ```
-
-Unit tests (`pkg/controller/scaler_test.go`) verify scaling calculations against `k8s.io/client-go/kubernetes/fake`.
 
 ## License
 
